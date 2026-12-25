@@ -1,0 +1,79 @@
+{
+  "manifestVersion": 2,
+  "execution": "trusted-worker",
+  "id": "bot-monitor",
+  "name": "Bot 链路监控",
+  "version": "0.2.0",
+  "license": "MIT",
+  "author": { "name": "erow", "url": "https://github.com/erow" },
+  "repository": "https://github.com/erow/orca-bot-monitor",
+  "homepage": "https://github.com/erow/orca-bot-monitor",
+  "description": "只读查看 Orca 编排数据库：bot 之间的消息链路、谁在问谁，以及正在处理的 task。",
+  "engines": { "orca": ">=1.4.280" },
+  "pluginApi": 1,
+  "main": "worker/main.mjs",
+  "contributes": {
+    "panels": [
+      { "id": "monitor", "title": "Bot 链路监控", "icon": "bot", "entry": "panel/index.html" }
+    ],
+    "statusBarItems": [
+      { "id": "summary", "text": "Bot 监控", "icon": "bot", "tooltip": "Bot 链路监控" }
+    ],
+    "settings": [
+      {
+        "key": "pollSeconds",
+        "title": "面板刷新间隔（秒）",
+        "type": "integer",
+        "default": 3,
+        "minimum": 1,
+        "maximum": 60
+      },
+      {
+        "key": "windowHours",
+        "title": "默认时间窗口（小时）",
+        "description": "面板打开时显示多久以内的消息和链路。",
+        "type": "integer",
+        "default": 24,
+        "minimum": 1,
+        "maximum": 720
+      },
+      {
+        "key": "showHeartbeats",
+        "title": "显示 heartbeat 消息",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "watchRules",
+        "title": "沟通规则（提醒，不拦截）",
+        "description": "每行写一条不允许的方向：A -> B，或 A -> B : question,handoff。* 表示任意 bot，worker 表示任意 worker。命中的消息会标红、计入状态栏，并提醒你。",
+        "type": "string",
+        "multiline": true,
+        "default": "",
+        "placeholder": "调研员 -> 写手 : question"
+      },
+      {
+        "key": "notifyViolations",
+        "title": "出现越界消息时弹桌面通知",
+        "description": "只提醒新消息：插件启动前、改规则前的旧消息不会补发。",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "orcaCli",
+        "title": "orca 命令路径（可留空）",
+        "description": "用来读 bot 名字和 chat 列表（bot list / bot chats）。留空时用 Orca 自带的命令，找不到时 Linux 用 orca-ide，其他系统用 orca。",
+        "type": "string",
+        "default": ""
+      },
+      {
+        "key": "dbPath",
+        "title": "orchestration.db 路径（可留空）",
+        "description": "留空时用 Orca 当前配置目录下的 orchestration.db。",
+        "type": "string",
+        "default": ""
+      }
+    ]
+  },
+  "capabilities": [{ "kind": "settings:own" }, { "kind": "notifications:show" }]
+}
